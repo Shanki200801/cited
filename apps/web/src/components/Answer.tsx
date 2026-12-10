@@ -54,6 +54,10 @@ export function pagesLabel(s: Pick<SourceRef, "pageFrom" | "pageTo">) {
   return s.pageFrom === s.pageTo ? `page ${s.pageFrom}` : `pages ${s.pageFrom}–${s.pageTo}`;
 }
 
+/** Converter markers such as "<!-- Slide number: 2 -->" become a plain "Slide 2" line; other HTML comments go. */
+const cleanSnippet = (md: string) =>
+  md.replace(/<!--\s*Slide number:\s*(\d+)\s*-->/gi, "*Slide $1*").replace(/<!--[\s\S]*?-->/g, "").trim();
+
 const textOf = (node: ReactNode): string =>
   typeof node === "string" || typeof node === "number" ? String(node)
     : Array.isArray(node) ? node.map(textOf).join("")
@@ -100,7 +104,7 @@ export function EvidencePane({ sources, activeN, onSelect, onClose, heading, ans
               const terms = activeN === s.n && answer ? claimTerms(answer, s.n) : null;
               return (
                 <div key={`${s.n}-${activeN === s.n}`} className={`evidence mt-3 ${activeN === s.n ? "" : "line-clamp-6"}`}>
-                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={terms ? highlighter(terms) : undefined}>{s.snippet}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={terms ? highlighter(terms) : undefined}>{cleanSnippet(s.snippet)}</ReactMarkdown>
                 </div>
               );
             })()}

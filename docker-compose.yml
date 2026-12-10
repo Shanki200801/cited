@@ -14,6 +14,13 @@ services:
       - path: .env
         required: false
     environment:
+      # Container-internal wiring. Pinned here because environment overrides env_file, so a .env copied
+      # from .env.example (which holds host-dev values like PORT=4000) can't break the container.
+      PORT: "7860"
+      NODE_ENV: production
+      PARSER_URL: http://127.0.0.1:8001
+      API_ORIGIN: http://127.0.0.1:4000
+      MODELS_DIR: /app/.models
       DATABASE_URL: postgres://app:app@db:5432/app
       OLLAMA_URL: http://ollama:11434
       WEB_ORIGIN: http://localhost:7860

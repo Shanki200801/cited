@@ -53,6 +53,8 @@ body { font-family: var(--font-ui), system-ui, sans-serif; font-size: 15px; line
 
 /* Evidence text (chunk) */
 .evidence { font-family: var(--font-reading), Georgia, serif; font-size: 15px; line-height: 1.6; white-space: pre-wrap; }
-.evidence table { font-family: var(--font-ui); font-size: 13px; }
+.evidence table { font-family: var(--font-ui); font-size: 13px; border-collapse: collapse; margin: 0.4em 0 0.8em; display: block; overflow-x: auto; white-space: normal; }
+.evidence th, .evidence td { border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); padding: 3px 8px; text-align: left; }
+.evidence th { font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

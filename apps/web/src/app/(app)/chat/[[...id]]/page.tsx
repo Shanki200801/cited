@@ -21,6 +21,11 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [input, setInput] = useState("");
+  // A suggested question from a document overview arrives as ?q=…
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setInput(q);
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
   const [docs, setDocs] = useState<DocumentSummary[] | null>(null);

@@ -36,7 +36,7 @@ export function Answer({ content, sources, activeN, onCite }: { content: string;
             if (m) {
               const n = Number(m[1]);
               const s = byN.get(n);
-              return <CiteChip n={n} active={activeN === n} title={s ? `${s.title}, p. ${s.pageFrom}` : undefined} onClick={() => onCite(n)} />;
+              return <CiteChip n={n} active={activeN === n} title={s ? `${s.title}, ${pagesLabel(s)}` : undefined} onClick={() => onCite(n)} />;
             }
             return <a href={href} target="_blank" rel="noreferrer noopener" className="text-signal underline">{children}</a>;
           },

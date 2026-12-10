@@ -1,5 +1,6 @@
 "use client";
 import type { DocumentSummary, SourceSummary, SyncPlan } from "@app/shared";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Notice, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -133,6 +134,7 @@ export default function LibraryPage() {
 
   async function showOverview(id: string) {
     setOverview({ id });
+    requestAnimationFrame(() => document.getElementById("overview")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     // Use the user's chosen server-side model; browser and own-key models fall back to the admin default.
     const m = prefs.getModel();
     try { setOverview({ id, data: await api.overview(id, m && !m.startsWith("openai-compatible:") && !m.startsWith("browser:") ? m : undefined) }); } catch (e) { setOverview({ id, error: (e as Error).message }); }
@@ -247,7 +249,7 @@ export default function LibraryPage() {
         )}
 
         {overview && (
-          <section className="rounded-lg border border-rule bg-panel p-5 space-y-3" aria-live="polite">
+          <section id="overview" className="scroll-mt-6 rounded-lg border border-rule bg-panel p-5 space-y-3" aria-live="polite">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{docs.find((d) => d.id === overview.id)?.title}</h2>
               <button className="text-sm text-slate hover:text-ink" onClick={() => setOverview(null)}>Close</button>
@@ -263,7 +265,7 @@ export default function LibraryPage() {
                 {overview.data.suggestedQuestions.length > 0 && (
                   <div className="text-sm">
                     <p className="font-medium">Questions you could ask</p>
-                    <ul className="mt-1 list-disc pl-5 text-slate">{overview.data.suggestedQuestions.map((q, i) => <li key={i}>{q}</li>)}</ul>
+                    <ul className="mt-1 list-disc pl-5 text-slate">{overview.data.suggestedQuestions.map((q, i) => <li key={i}><Link className="text-signal hover:underline" href={`/chat?q=${encodeURIComponent(q)}`}>{q}</Link></li>)}</ul>
                   </div>
                 )}
               </div>

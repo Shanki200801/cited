@@ -9,3 +9,4 @@ __pycache__/
 docs/brief/
 *.log
 .DS_Store
+.models/

@@ -69,6 +69,12 @@ describe("validateCitations", () => {
     expect(wrongNumber).toMatchObject({ unverified: true, autoCited: false });
   });
 
+  it("normalises 【n】 citations and collapses duplicates", () => {
+    const v = validateCitations("Leave is 26 days【1】 [1].", [src(1)]);
+    expect(v.content).toBe("Leave is 26 days[1].");
+    expect(v).toMatchObject({ unverified: false, autoCited: false });
+  });
+
   it("flags an answer with no valid citation as unverified", () => {
     expect(validateCitations("Probably 24 days [9].", [src(1)]).unverified).toBe(true);
   });

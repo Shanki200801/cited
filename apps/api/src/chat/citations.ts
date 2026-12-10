@@ -17,6 +17,8 @@ export function validateCitations(answer: string, sources: SourceRef[]): Validat
 }
 
 function validateOnce(answer: string, sources: SourceRef[]): Omit<Validated, "autoCited"> {
+  // Some models (gpt-oss) cite as 【1】 or 【1†L3】; normalise, and merge "【1】 [1]" duplicates.
+  answer = answer.replace(/【\s*(\d+)[^】]*】/g, "[$1]").replace(/\[(\d+)\](\s*\[\1\])+/g, "[$1]");
   const byN = new Map(sources.map((s) => [s.n, s]));
   const used = new Set<number>();
   let content = answer.replace(MARKER, (_m, list: string) => {

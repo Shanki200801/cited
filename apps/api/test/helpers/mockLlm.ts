@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
  * Minimal OpenAI-compatible chat server. `reply(messages)` decides the answer text,
  * which is streamed word by word as SSE chunks. Records every request body.
  */
-export async function startMockLlm(reply: (messages: { role: string; content: string }[]) => string) {
+export async function startMockLlm(reply: (messages: { role: string; content: string }[]) => string, failModels: Set<string> = new Set()) {
   const calls: { model: string; messages: { role: string; content: string }[] }[] = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -13,6 +13,11 @@ export async function startMockLlm(reply: (messages: { role: string; content: st
     req.on("end", () => {
       const json = JSON.parse(body || "{}");
       calls.push({ model: json.model, messages: json.messages });
+      if (failModels.has(json.model)) {
+        res.writeHead(429, { "Content-Type": "application/json", "retry-after": "0" });
+        res.end(JSON.stringify({ error: { message: "Rate limit reached", type: "tokens" } }));
+        return;
+      }
       const text = reply(json.messages ?? []);
       res.writeHead(200, { "Content-Type": "text/event-stream" });
       const parts = text.match(/\S+\s*/g) ?? [];
@@ -25,5 +30,5 @@ export async function startMockLlm(reply: (messages: { role: string; content: st
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
-  return { url, calls, close: () => new Promise<void>((r) => server.close(() => r())) };
+  return { url, calls, failModels, close: () => new Promise<void>((r) => server.close(() => r())) };
 }

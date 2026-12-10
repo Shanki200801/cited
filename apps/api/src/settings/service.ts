@@ -27,8 +27,8 @@ export function defaultSettings(config: Config): Settings {
     ],
     providersEnabled: { groq: true, ollama: true, openaiCompatible: true, browser: true },
     embedderId: ALLOWED_EMBEDDERS[0],
-    abstainThreshold: 0.5,
-    topK: 8,
+    abstainThreshold: 0.55, // from the eval sweep: blocks no answerable golden question (evals/README numbers)
+    topK: 6,
     ollamaPullAllowList: [
       "qwen2.5:0.5b-instruct", "qwen2.5:1.5b-instruct", "qwen2.5:3b-instruct",
       "llama3.2:1b", "llama3.2:3b", "gemma3:1b", "smollm2:1.7b",

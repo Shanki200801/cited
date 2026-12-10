@@ -2,7 +2,7 @@ import { BROWSER_MODELS, parseModelRef, type ModelInfo, type Settings } from "@a
 import type { Config } from "../config";
 import { HttpError } from "../http";
 import type { OllamaModel } from "./ollamaAdmin";
-import { createOpenAICompatibleModel } from "./openaiCompatible";
+import { createOpenAICompatibleModel, withFallback } from "./openaiCompatible";
 import type { ChatModel } from "./types";
 
 export type ByoKey = { baseUrl: string; apiKey: string; model?: string };
@@ -56,7 +56,11 @@ export function resolveChatModel(ref: string, settings: Settings, config: Config
   }
   if (p.provider === "groq") {
     if (!config.GROQ_API_KEY) throw new HttpError(503, "Groq is not configured on this server");
-    return createOpenAICompatibleModel({ ref, baseURL: process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1", apiKey: config.GROQ_API_KEY, model: p.model });
+    const groq = (r: string, model: string) => createOpenAICompatibleModel({
+      ref: r, baseURL: process.env.GROQ_BASE_URL ?? "https://api.groq.com/openai/v1", apiKey: config.GROQ_API_KEY, model, maxRetries: 2 });
+    // Other allowed Groq models act as fallbacks when the chosen one hits its per-model rate limit.
+    const others = settings.allowedChatModels.filter((r) => r !== ref && r.startsWith("groq:")).map((r) => groq(r, r.slice(5)));
+    return withFallback([groq(ref, p.model), ...others]);
   }
   return createOpenAICompatibleModel({ ref, baseURL: `${config.OLLAMA_URL}/v1`, apiKey: "ollama", model: p.model });
 }

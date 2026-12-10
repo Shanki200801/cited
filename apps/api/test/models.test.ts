@@ -35,6 +35,15 @@ describe("providers", () => {
     expect(llm.calls.at(-1)!.model).toBe("openai/gpt-oss-120b");
   });
 
+  it("falls back to another allowed Groq model when the chosen one is rate-limited", async () => {
+    llm.failModels.add("openai/gpt-oss-120b");
+    try {
+      const m = resolveChatModel("groq:openai/gpt-oss-120b", defaultSettings(config), config);
+      expect(await complete(m, [{ role: "user", content: "hi" }])).toBe("Hello from the mock model.");
+      expect(llm.calls.at(-1)!.model).toBe("openai/gpt-oss-20b");
+    } finally { llm.failModels.clear(); }
+  }, 20_000);
+
   it("rejects models outside the admin allow-list", () => {
     expect(() => resolveChatModel("groq:some-huge-model", defaultSettings(config), config)).toThrow(/not enabled/);
   });

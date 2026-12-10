@@ -12,3 +12,9 @@ export const ah =
   (req: Request, res: Response, next: NextFunction) => {
     fn(req, res, next).catch(next);
   };
+
+/** Express 5 types params as string | string[]; routes here only use single segments. */
+export function param(req: Request, name: string): string {
+  const v = req.params[name];
+  return Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+}

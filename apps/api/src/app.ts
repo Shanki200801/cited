@@ -5,6 +5,10 @@ import type pg from "pg";
 import { pinoHttp } from "pino-http";
 import { loadUser } from "./auth/middleware";
 import { authRoutes } from "./auth/routes";
+import { documentRoutes } from "./documents/routes";
+import type { Embedder } from "./embed/types";
+import type { Parser } from "./ingest/parserClient";
+import { sourceRoutes } from "./sources/routes";
 import type { Config } from "./config";
 import { HttpError } from "./http";
 import { logger } from "./logger";
@@ -14,6 +18,10 @@ export { HttpError } from "./http";
 export type AppDeps = {
   db: pg.Pool;
   config: Config;
+  parser: Parser;
+  embedder: Embedder;
+  // Filled in by later features (optional so tests can omit them).
+  gdrive?: { createSource(user: { id: string; email: string }, name: string, config: Record<string, unknown>): Promise<unknown> };
 };
 
 export function createApp(deps: AppDeps): express.Express {
@@ -31,6 +39,8 @@ export function createApp(deps: AppDeps): express.Express {
   if (deps.db) {
     app.use("/api", loadUser(deps.db));
     app.use("/api/auth", authRoutes(deps));
+    app.use("/api/sources", sourceRoutes(deps));
+    app.use("/api/documents", documentRoutes(deps));
   }
 
   app.use("/api", (_req, res) => {

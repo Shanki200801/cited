@@ -19,3 +19,15 @@ test("highlights only the passage sentences that back the cited claim", () => {
 test("no terms when the source is not cited", () => {
   assert.equal(claimTerms("Revenue grew 18% [2].", 1), null);
 });
+
+test("a shared short number alone does not mark an unrelated sentence", () => {
+  const t = claimTerms("The Blue Freight contract has an annual value of 48,500 EUR and ends on 30 September 2026 [1].", 1)!;
+  assert.equal(supports("Either party may terminate for material breach with 30 days written notice.", t), false);
+  assert.equal(supports("30 Sep 2026", t, { cell: true }), true);
+  assert.equal(supports("48,500", t, { cell: true }), true);
+});
+
+test("prose with a short number still matches when the words agree", () => {
+  const t = claimTerms("Full-time employees receive 24 days of paid annual leave per calendar year [1].", 1)!;
+  assert.equal(supports("Full-time employees are entitled to 24 days of paid annual leave per calendar year.", t), true);
+});

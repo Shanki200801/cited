@@ -18,13 +18,18 @@ export function claimTerms(answer: string, n: number): Terms | null {
   return { numbers: new Set(numbers(text).filter((x) => x.length > 1 || text.includes(`${x} `))), words: new Set(words(text)) };
 }
 
-/** True when a sentence or table cell from the passage backs one of the claims. */
-export function supports(text: string, t: Terms): boolean {
-  if (numbers(text).some((x) => t.numbers.has(x))) return true;
+/** True when a sentence or table cell from the passage backs one of the claims.
+ * A distinctive number (3+ digits or a decimal) is enough. A lone short number like "30" is not, in prose,
+ * because "30 days notice" is not evidence for "30 September"; it also needs word overlap. */
+export function supports(text: string, t: Terms, opts: { cell?: boolean } = {}): boolean {
+  const matched = numbers(text).filter((x) => t.numbers.has(x));
+  if (matched.some((x) => /\./.test(x) || x.length >= 3) || matched.length >= 2) return true;
+  if (matched.length === 1 && opts.cell) return true;
   const w = words(text);
   if (w.length < 3) return false;
   const hits = w.filter((x) => t.words.has(x)).length;
-  return hits >= 3 && hits / w.length >= 0.35;
+  const ratio = hits / w.length;
+  return matched.length === 1 ? hits >= 2 && ratio >= 0.3 : hits >= 3 && ratio >= 0.35;
 }
 
 /** Splits prose into sentences and lines. Zero-width split, so joining the parts gives back the input exactly

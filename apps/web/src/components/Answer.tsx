@@ -70,7 +70,7 @@ function highlighter(t: Terms): Components {
   return {
     p: ({ children }) => <p>{marked(children)}</p>,
     li: ({ children }) => <li>{marked(children)}</li>,
-    td: ({ children }) => <td>{supports(textOf(children), t) ? <mark className="hl">{children}</mark> : children}</td>,
+    td: ({ children }) => <td>{supports(textOf(children), t, { cell: true }) ? <mark className="hl">{children}</mark> : children}</td>,
   };
 }
 

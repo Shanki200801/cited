@@ -30,11 +30,13 @@ export default function LibraryPage() {
   const folderInput = useRef<HTMLInputElement>(null);
   const resyncTarget = useRef<SourceSummary | null>(null);
 
+  const [driveOn, setDriveOn] = useState(false);
   const load = useCallback(async () => {
     const [d, s] = await Promise.all([api.documents(), api.sources()]);
     setDocs(d);
     setSources(s);
   }, []);
+  useEffect(() => { api.gdriveInfo().then((i) => setDriveOn(Boolean(i.serviceAccountEmail || i.pickerEnabled))).catch(() => {}); }, []);
   useEffect(() => { void load(); }, [load]);
   // Poll while anything is processing.
   useEffect(() => {
@@ -182,7 +184,7 @@ export default function LibraryPage() {
         {docs.length === 0 ? (
           <div className="rounded-lg border border-dashed border-rule bg-panel px-6 py-12 text-center">
             <p className="font-medium">No documents yet</p>
-            <p className="mt-1 text-sm text-slate">Add PDFs, Word, PowerPoint, Excel, CSV, HTML, Markdown or text files, a whole folder, or a Google Drive folder.</p>
+            <p className="mt-1 text-sm text-slate">Add PDFs, Word, PowerPoint, Excel, CSV, HTML, Markdown or text files, or a whole folder{driveOn ? ", or a Google Drive folder" : ""}.</p>
           </div>
         ) : (
           <>
@@ -196,7 +198,7 @@ export default function LibraryPage() {
               <section key={s?.id ?? "all"} className="space-y-2">
                 {s && (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-semibold">{s.name} <span className="font-normal text-sm text-slate">{s.kind === "folder" ? "folder" : s.kind === "gdrive" ? "Google Drive" : "uploads"} · {group.length} document{group.length === 1 ? "" : "s"}</span></h2>
+                    <h2 className="font-semibold">{s.name} <span className="font-normal text-sm text-slate">{s.kind === "folder" ? "Folder · " : s.kind === "gdrive" ? "Google Drive · " : ""}{group.length} document{group.length === 1 ? "" : "s"}</span></h2>
                     <div className="flex gap-2">
                       {s.kind === "folder" && <Button onClick={() => { resyncTarget.current = s; folderInput.current?.click(); }}>Sync again</Button>}
                       <Button variant="danger" onClick={() => removeSource(s)}>Remove</Button>

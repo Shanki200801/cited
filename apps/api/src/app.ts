@@ -10,6 +10,7 @@ import type { Embedder } from "./embed/types";
 import type { Parser } from "./ingest/parserClient";
 import { sourceRoutes } from "./sources/routes";
 import { adminRoutes } from "./admin/routes";
+import { chatRoutes, messageRoutes } from "./chat/routes";
 import { modelRoutes } from "./models/routes";
 import type { OllamaAdmin } from "./models/ollamaAdmin";
 import type { Config } from "./config";
@@ -47,6 +48,8 @@ export function createApp(deps: AppDeps): express.Express {
     app.use("/api/documents", documentRoutes(deps));
     app.use("/api/models", modelRoutes(deps));
     app.use("/api/admin", adminRoutes(deps));
+    app.use("/api/chats", chatRoutes(deps));
+    app.use("/api/messages", messageRoutes(deps));
   }
 
   app.use("/api", (_req, res) => {

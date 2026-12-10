@@ -73,17 +73,17 @@ export function sourceRoutes(deps: AppDeps): Router {
     return { results };
   };
 
+  // Convenience: upload into the user's default "Uploads" source.
+  r.post("/default/files", upload, ah(async (req, res) => {
+    const src = await ensureUploadSource(db, me(req).id);
+    res.json({ sourceId: src.id, ...(await handleFiles(req, src.id)) });
+  }));
+
   r.post("/:id/files", ah(async (req, _res, next) => {
     await getSource(db, me(req).id, param(req, "id")); // ownership before reading the body
     next();
   }), upload, ah(async (req, res) => {
     res.json(await handleFiles(req, param(req, "id")));
-  }));
-
-  // Convenience: upload into the user's default "Uploads" source.
-  r.post("/default/files", upload, ah(async (req, res) => {
-    const src = await ensureUploadSource(db, me(req).id);
-    res.json({ sourceId: src.id, ...(await handleFiles(req, src.id)) });
   }));
 
   return r;

@@ -71,3 +71,20 @@ export function parseModelRef(ref: string): { provider: Provider; model: string 
   const model = ref.slice(i + 1);
   return model ? { provider, model } : null;
 }
+
+// ---- chat ----
+export type SourceRef = {
+  n: number; chunkId: string; documentId: string; title: string; externalKey: string;
+  pageFrom: number; pageTo: number; headingPath: string[]; snippet: string; isTable: boolean;
+};
+export type Citation = SourceRef;
+export type ChatMessageDto = {
+  id: string; role: "user" | "assistant"; content: string; citations: Citation[];
+  model: string | null; abstained: boolean; unverified: boolean; redacted: boolean;
+  closest?: SourceRef[]; createdAt: string; feedback?: 1 | -1 | null;
+};
+export type ChatSummary = { id: string; title: string; updatedAt: string };
+export type ChatDetail = ChatSummary & { messages: ChatMessageDto[] };
+export type PrepareResponse =
+  | { abstained: true; message: ChatMessageDto; userMessageId: string }
+  | { abstained: false; pendingId: string; messages: { role: "system" | "user" | "assistant"; content: string }[]; sources: SourceRef[]; userMessageId: string };

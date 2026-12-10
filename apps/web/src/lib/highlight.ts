@@ -27,5 +27,6 @@ export function supports(text: string, t: Terms): boolean {
   return hits >= 3 && hits / w.length >= 0.35;
 }
 
-/** Splits prose into sentences, keeping the trailing whitespace with each. */
-export const sentencesOf = (s: string) => s.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)\s*/g) ?? [s];
+/** Splits prose into sentences and lines. Zero-width split, so joining the parts gives back the input exactly
+ * (an earlier match()-based version silently dropped text such as "€4." in "€4.2 million"). */
+export const sentencesOf = (s: string) => s.split(/(?<=[.!?])(?=\s)|(?<=\n)/);

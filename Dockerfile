@@ -1,5 +1,5 @@
 # All-in-one image: web (Next.js) on $PORT, api on 127.0.0.1:4000, parser on 127.0.0.1:8001.
-# Postgres + pgvector is external (DATABASE_URL). Used by the Hugging Face Space and `docker compose --profile app`.
+# Postgres + pgvector is external (DATABASE_URL). `docker compose up` runs it with Postgres and Ollama.
 FROM node:22-bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates supervisor curl \
@@ -32,7 +32,7 @@ ENV MODELS_DIR=/app/.models
 RUN cd apps/api && node_modules/.bin/tsx src/embed/warm.ts
 
 COPY deploy/supervisord.conf /etc/supervisor/conf.d/cited.conf
-# Hugging Face runs containers as uid 1000 (the `node` user here).
+# Runs as the unprivileged `node` user (uid 1000).
 RUN mkdir -p /tmp/cited && chown -R node:node /app/.models /tmp/cited
 USER node
 

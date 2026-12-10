@@ -1,6 +1,27 @@
-# Local stack. `docker compose up -d db parser ollama` for development (api/web via `pnpm dev`),
-# or `docker compose --profile app up --build` to run everything in containers.
+# One command:  docker compose up --build   →  http://localhost:7860
+#
+# Starts Postgres + pgvector, Ollama with a small local model (so it works with no API key), and the app
+# (web + api + parser in one container). A .env file is optional; put GROQ_API_KEY in it for faster answers.
+#
+# Development (api/web run on the host with hot reload):
+#   docker compose --profile dev up -d db parser ollama ollama-init   then   pnpm -F api dev / pnpm -F web dev
 services:
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      OLLAMA_URL: http://ollama:11434
+      WEB_ORIGIN: http://localhost:7860
+      # Sign up with this email to get the admin screens (change it in .env).
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-admin@cited.local}
+    ports: ["7860:7860"]
+    restart: unless-stopped
+
   db:
     image: pgvector/pgvector:pg16
     environment:
@@ -13,41 +34,31 @@ services:
       test: ["CMD-SHELL", "pg_isready -U app"]
       interval: 3s
       retries: 20
+    restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    restart: unless-stopped
+
+  # Pulls the default local model once (~1 GB), then exits.
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}"]
+    restart: "no"
+
+  # Only for development; the app container runs its own parser.
   parser:
+    profiles: [dev]
     build: ./services/parser
     ports: ["8001:8001"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
       interval: 5s
       retries: 20
-
-  ollama:
-    image: ollama/ollama:latest
-    ports: ["11434:11434"]
-    volumes: [ollama:/root/.ollama]
-
-  ollama-init:
-    image: ollama/ollama:latest
-    depends_on: [ollama]
-    environment: { OLLAMA_HOST: "http://ollama:11434" }
-    entrypoint: ["sh", "-c", "sleep 3 && ollama pull qwen2.5:1.5b-instruct"]
-    restart: "no"
-
-  # Everything in one container (same image as the Hugging Face Space). http://localhost:7860
-  app:
-    profiles: [app]
-    build: .
-    depends_on:
-      db: { condition: service_healthy }
-    env_file:
-      - path: .env
-        required: false
-    environment:
-      DATABASE_URL: postgres://app:app@db:5432/app
-      OLLAMA_URL: http://ollama:11434
-      WEB_ORIGIN: http://localhost:7860
-    ports: ["7860:7860"]
 
 volumes:
   dbdata:

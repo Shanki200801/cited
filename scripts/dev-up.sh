@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUN="$ROOT/.run"
 mkdir -p "$RUN"
 cd "$ROOT"
-docker compose up -d db parser ollama >/dev/null
+docker compose --profile dev up -d db parser ollama ollama-init >/dev/null
 for name in api web; do
   # Each server runs in its own session (setsid), so kill the whole group: pnpm -> sh -> node.
   if [ -f "$RUN/$name.pid" ]; then kill -- "-$(cat "$RUN/$name.pid")" 2>/dev/null || true; fi

@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - evals
+onlyBuiltDependencies:
+  - "@node-rs/argon2"
+  - onnxruntime-node
+  - sharp
+  - protobufjs
+  - esbuild
+  - unrs-resolver

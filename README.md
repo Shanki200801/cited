@@ -31,7 +31,8 @@ Then open **http://localhost:7860**:
 
 What starts: Postgres + pgvector, Ollama (pulls `qwen2.5:1.5b-instruct`, ~1 GB, once) and the app container
 (web + api + parser). The first build takes 5–10 minutes (Python parser libraries and the embedding model
-are baked into the image). Later starts take seconds. Data lives in Docker volumes and survives restarts.
+are baked into the image). Uploading works right away; answers from the local model start once its
+~1 GB download finishes (watch it with `docker compose logs -f ollama-init`). Later starts take seconds. Data lives in Docker volumes and survives restarts.
 `docker compose down -v` deletes everything.
 
 **Faster answers (optional, free):** without a key, answers come from the small local model, which is slow on

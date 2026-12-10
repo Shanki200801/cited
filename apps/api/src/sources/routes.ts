@@ -5,7 +5,7 @@ import { z } from "zod";
 import { isSupportedFile, type UploadResult } from "@app/shared";
 import type { AppDeps } from "../app";
 import { me, requireUser } from "../auth/middleware";
-import { ah, param } from "../http";
+import { HttpError, ah, param } from "../http";
 import { enqueueFile } from "../ingest/pipeline";
 import { createSource, deleteSource, ensureUploadSource, getSource, listSources, planSync, sanitizePath, titleFromPath } from "./service";
 
@@ -38,6 +38,18 @@ export function sourceRoutes(deps: AppDeps): Router {
   r.delete("/:id", ah(async (req, res) => {
     await deleteSource(db, me(req).id, param(req, "id"));
     res.json({ ok: true });
+  }));
+
+  r.post("/:id/sync", ah(async (req, res) => {
+    if (!deps.gdrive) throw new HttpError(503, "Google Drive is not configured on this server");
+    const { confirmDeletes } = z.object({ confirmDeletes: z.boolean().default(false) }).parse(req.body ?? {});
+    res.json(await deps.gdrive.sync(me(req), param(req, "id"), confirmDeletes));
+  }));
+
+  r.post("/:id/gdrive-files", ah(async (req, res) => {
+    if (!deps.gdrive) throw new HttpError(503, "Google Drive is not configured on this server");
+    const { accessToken, fileIds } = z.object({ accessToken: z.string().min(10).max(4096), fileIds: z.array(z.string().regex(/^[A-Za-z0-9_-]+$/)).min(1).max(100) }).parse(req.body);
+    res.json(await deps.gdrive.importFiles(me(req), param(req, "id"), accessToken, fileIds));
   }));
 
   r.post("/:id/sync-plan", ah(async (req, res) => {

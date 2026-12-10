@@ -13,6 +13,7 @@ import { adminRoutes } from "./admin/routes";
 import { chatRoutes, messageRoutes } from "./chat/routes";
 import { modelRoutes } from "./models/routes";
 import type { OllamaAdmin } from "./models/ollamaAdmin";
+import type { Gdrive } from "./sources/gdrive";
 import type { Config } from "./config";
 import { HttpError } from "./http";
 import { logger } from "./logger";
@@ -26,10 +27,7 @@ export type AppDeps = {
   embedder: Embedder;
   ollama: OllamaAdmin;
   // Filled in by later features (optional so tests can omit them).
-  gdrive?: {
-    info(): { serviceAccountEmail: string | null; pickerEnabled: boolean; clientId?: string; apiKey?: string };
-    createSource(user: { id: string; email: string }, name: string, config: Record<string, unknown>): Promise<unknown>;
-  };
+  gdrive?: Gdrive;
 };
 
 export function createApp(deps: AppDeps): express.Express {

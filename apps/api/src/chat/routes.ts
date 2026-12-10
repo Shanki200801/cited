@@ -59,7 +59,7 @@ export function chatRoutes(deps: AppDeps): Router {
       const v = validateCitations(answer, ret.sources);
       const message = await saveAssistantMessage(db, user.id, chatId, {
         content: v.content, citations: v.citations, model: ref, abstained: v.abstained, unverified: v.unverified,
-        retrieval: retrievalLog(ret),
+        retrieval: { ...retrievalLog(ret), autoCited: v.autoCited },
       });
       send("done", { message });
     } catch (e) {
@@ -95,7 +95,8 @@ export function chatRoutes(deps: AppDeps): Router {
     const p = takePending(body.pendingId, user.id, chatId);
     const v = validateCitations(body.content, p.sources);
     res.json(await saveAssistantMessage(db, user.id, chatId, {
-      content: v.content, citations: v.citations, model: body.model, abstained: v.abstained, unverified: v.unverified, retrieval: p.retrieval,
+      content: v.content, citations: v.citations, model: body.model, abstained: v.abstained, unverified: v.unverified,
+      retrieval: { ...(p.retrieval as object), autoCited: v.autoCited },
     }));
   }));
 

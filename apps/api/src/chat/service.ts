@@ -19,7 +19,7 @@ const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
 export const toMessageDto = (r: any): ChatMessageDto => ({
   id: r.id, role: r.role, content: r.content, citations: r.citations ?? [], model: r.model,
   abstained: r.abstained, unverified: r.unverified, redacted: r.redacted,
-  closest: r.retrieval?.closest ?? undefined, createdAt: r.created_at, feedback: r.rating ?? null,
+  closest: r.retrieval?.closest ?? undefined, autoCited: Boolean(r.retrieval?.autoCited), createdAt: r.created_at, feedback: r.rating ?? null,
 });
 
 export async function createChat(db: pg.Pool, userId: string): Promise<ChatSummary> {

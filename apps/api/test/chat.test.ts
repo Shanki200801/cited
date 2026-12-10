@@ -57,6 +57,16 @@ describe("validateCitations", () => {
     expect(v.citations.map((c) => c.n)).toEqual([1, 2]);
     expect(v.unverified).toBe(false);
   });
+  it("auto-attributes uncited sentences only when numbers and most words match a source", () => {
+    const s1 = { ...src(1), snippet: "Employees with 1 to 5 years of service have a notice period of 60 days." };
+    const s2 = { ...src(2), snippet: "Sick leave is 12 days per year." };
+    const v = validateCitations("The notice period for 1 to 5 years of service is 60 days. Pizza is served on Fridays.", [s1, s2]);
+    expect(v.content).toBe("The notice period for 1 to 5 years of service is 60 days [1]. Pizza is served on Fridays.");
+    expect(v).toMatchObject({ autoCited: true, unverified: false });
+    const wrongNumber = validateCitations("The notice period for 1 to 5 years of service is 90 days.", [s1, s2]);
+    expect(wrongNumber).toMatchObject({ unverified: true, autoCited: false });
+  });
+
   it("flags an answer with no valid citation as unverified", () => {
     expect(validateCitations("Probably 24 days [9].", [src(1)]).unverified).toBe(true);
   });

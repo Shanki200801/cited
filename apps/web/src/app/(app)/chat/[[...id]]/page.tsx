@@ -173,6 +173,7 @@ export default function ChatPage() {
                         <button className="hover:text-ink" onClick={() => openEvidence(m, null)}>{m.citations.length} source{m.citations.length === 1 ? "" : "s"}</button>
                       )}
                       {m.model && <span>{m.model.split(":").slice(1).join(":")}</span>}
+                      {m.autoCited && <span title="The model did not cite its sources; Cited matched each sentence to the passage containing the same facts.">Sources matched automatically</span>}
                       <span className="flex items-center gap-1">
                         <button aria-label="Helpful" className={`rounded px-1 ${m.feedback === 1 ? "bg-[#e7f4ec] text-ok" : "hover:text-ink"}`} onClick={() => rate(m, 1)}>Helpful</button>
                         <button aria-label="Not helpful" className={`rounded px-1 ${m.feedback === -1 ? "bg-alert-soft text-alert" : "hover:text-ink"}`} onClick={() => rate(m, -1)}>Not helpful</button>

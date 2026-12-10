@@ -81,7 +81,7 @@ export type Citation = SourceRef;
 export type ChatMessageDto = {
   id: string; role: "user" | "assistant"; content: string; citations: Citation[];
   model: string | null; abstained: boolean; unverified: boolean; redacted: boolean;
-  closest?: SourceRef[]; createdAt: string; feedback?: 1 | -1 | null;
+  closest?: SourceRef[]; autoCited?: boolean; createdAt: string; feedback?: 1 | -1 | null;
 };
 export type ChatSummary = { id: string; title: string; updatedAt: string };
 export type ChatDetail = ChatSummary & { messages: ChatMessageDto[] };

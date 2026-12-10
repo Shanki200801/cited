@@ -9,6 +9,9 @@ import { documentRoutes } from "./documents/routes";
 import type { Embedder } from "./embed/types";
 import type { Parser } from "./ingest/parserClient";
 import { sourceRoutes } from "./sources/routes";
+import { adminRoutes } from "./admin/routes";
+import { modelRoutes } from "./models/routes";
+import type { OllamaAdmin } from "./models/ollamaAdmin";
 import type { Config } from "./config";
 import { HttpError } from "./http";
 import { logger } from "./logger";
@@ -20,6 +23,7 @@ export type AppDeps = {
   config: Config;
   parser: Parser;
   embedder: Embedder;
+  ollama: OllamaAdmin;
   // Filled in by later features (optional so tests can omit them).
   gdrive?: { createSource(user: { id: string; email: string }, name: string, config: Record<string, unknown>): Promise<unknown> };
 };
@@ -41,6 +45,8 @@ export function createApp(deps: AppDeps): express.Express {
     app.use("/api/auth", authRoutes(deps));
     app.use("/api/sources", sourceRoutes(deps));
     app.use("/api/documents", documentRoutes(deps));
+    app.use("/api/models", modelRoutes(deps));
+    app.use("/api/admin", adminRoutes(deps));
   }
 
   app.use("/api", (_req, res) => {

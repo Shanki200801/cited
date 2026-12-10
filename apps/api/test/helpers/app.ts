@@ -8,7 +8,8 @@ export function testConfig(overrides: Record<string, string> = {}) {
 }
 
 export function makeApp(db: pg.Pool, extra: Partial<AppDeps> = {}) {
-  return createApp({ db, config: testConfig(), ...extra } as AppDeps);
+  const ollama = { list: async () => [], pull: async () => {}, remove: async () => {} };
+  return createApp({ db, config: testConfig(), ollama, ...extra } as AppDeps);
 }
 
 /** Returns a supertest agent that is signed up + logged in (cookie kept). */

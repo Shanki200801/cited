@@ -32,3 +32,42 @@ export type SyncPlan = { new: string[]; changed: string[]; unchanged: string[]; 
 
 export const ABSTAIN_TEXT = "I couldn't find this in your documents.";
 export const REDACTED_TEXT = "[answer removed — a source document was deleted]";
+
+// ---- models ----
+export type Provider = "groq" | "ollama" | "openai-compatible" | "browser";
+export type ModelInfo = {
+  ref: string;            // "provider:model"
+  provider: Provider;
+  model: string;
+  label: string;
+  privacy: string;        // where the question + retrieved passages go
+  available: boolean;     // installed / configured
+  note?: string;
+};
+export type ModelsResponse = { default: string; models: ModelInfo[] };
+
+export type Settings = {
+  defaultChatModel: string;
+  allowedChatModels: string[];
+  providersEnabled: { groq: boolean; ollama: boolean; openaiCompatible: boolean; browser: boolean };
+  embedderId: string;
+  abstainThreshold: number;
+  topK: number;
+  ollamaPullAllowList: string[];
+};
+
+/** WebLLM models users may download into their browser (WebGPU). */
+export const BROWSER_MODELS = [
+  { model: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", label: "Qwen2.5 1.5B (browser, ~1.1 GB)" },
+  { model: "Llama-3.2-1B-Instruct-q4f16_1-MLC", label: "Llama 3.2 1B (browser, ~0.9 GB)" },
+  { model: "Phi-3.5-mini-instruct-q4f16_1-MLC", label: "Phi 3.5 mini (browser, ~2.2 GB)" },
+] as const;
+
+export function parseModelRef(ref: string): { provider: Provider; model: string } | null {
+  const i = ref.indexOf(":");
+  if (i < 0) return null;
+  const provider = ref.slice(0, i) as Provider;
+  if (!["groq", "ollama", "openai-compatible", "browser"].includes(provider)) return null;
+  const model = ref.slice(i + 1);
+  return model ? { provider, model } : null;
+}

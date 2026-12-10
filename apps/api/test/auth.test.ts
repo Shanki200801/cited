@@ -54,6 +54,17 @@ describe("auth", () => {
     expect((await agent.get("/api/auth/me")).body.role).toBe("admin");
   });
 
+  it("deleting the account erases the user and everything they own", async () => {
+    const agent = request.agent(app);
+    const u = (await agent.post("/api/auth/signup").send({ email: "gone@x.io", password: "password123" })).body;
+    await db.query("INSERT INTO sources(user_id,kind,name) VALUES ($1,'upload','U')", [u.id]);
+    await db.query("INSERT INTO chats(user_id) VALUES ($1)", [u.id]);
+    expect((await agent.delete("/api/auth/account")).status).toBe(200);
+    const left = await db.query("SELECT (SELECT count(*) FROM users WHERE id=$1)::int + (SELECT count(*) FROM sources WHERE user_id=$1)::int + (SELECT count(*) FROM chats WHERE user_id=$1)::int AS n", [u.id]);
+    expect(left.rows[0].n).toBe(0);
+    expect((await agent.get("/api/auth/me")).status).toBe(401);
+  });
+
   it("me without cookie → 401", async () => {
     expect((await request(app).get("/api/auth/me")).status).toBe(401);
   });

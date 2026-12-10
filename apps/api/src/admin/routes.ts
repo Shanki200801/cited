@@ -43,6 +43,15 @@ export function adminRoutes(deps: AppDeps): Router {
     res.json({ ok: true });
   }));
 
+  r.get("/evals", ah(async (_req, res) => {
+    res.json((await db.query("SELECT id, config, metrics, created_at FROM eval_runs ORDER BY created_at DESC LIMIT 50")).rows);
+  }));
+  r.post("/evals", ah(async (req, res) => {
+    const body = z.object({ config: z.record(z.string(), z.unknown()), metrics: z.record(z.string(), z.number()), report: z.string().max(200_000).optional() }).parse(req.body);
+    const r2 = await db.query("INSERT INTO eval_runs(config, metrics, report) VALUES ($1,$2,$3) RETURNING id", [body.config, body.metrics, body.report ?? null]);
+    res.status(201).json({ id: r2.rows[0].id });
+  }));
+
   r.get("/stats", ah(async (_req, res) => {
     const q = await db.query(`SELECT
       (SELECT count(*)::int FROM users) AS users,

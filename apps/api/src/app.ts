@@ -3,7 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import type pg from "pg";
 import { pinoHttp } from "pino-http";
-import { loadUser } from "./auth/middleware";
+import { loadUser, requireUser as loadUserRequired } from "./auth/middleware";
 import { authRoutes } from "./auth/routes";
 import { documentRoutes } from "./documents/routes";
 import type { Embedder } from "./embed/types";
@@ -26,7 +26,10 @@ export type AppDeps = {
   embedder: Embedder;
   ollama: OllamaAdmin;
   // Filled in by later features (optional so tests can omit them).
-  gdrive?: { createSource(user: { id: string; email: string }, name: string, config: Record<string, unknown>): Promise<unknown> };
+  gdrive?: {
+    info(): { serviceAccountEmail: string | null; pickerEnabled: boolean; clientId?: string; apiKey?: string };
+    createSource(user: { id: string; email: string }, name: string, config: Record<string, unknown>): Promise<unknown>;
+  };
 };
 
 export function createApp(deps: AppDeps): express.Express {
@@ -50,6 +53,9 @@ export function createApp(deps: AppDeps): express.Express {
     app.use("/api/admin", adminRoutes(deps));
     app.use("/api/chats", chatRoutes(deps));
     app.use("/api/messages", messageRoutes(deps));
+    app.get("/api/gdrive/info", loadUserRequired, (_req, res) => {
+      res.json(deps.gdrive?.info() ?? { serviceAccountEmail: null, pickerEnabled: false });
+    });
   }
 
   app.use("/api", (_req, res) => {

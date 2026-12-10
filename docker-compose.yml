@@ -1,3 +1,5 @@
+# Local stack. `docker compose up -d db parser ollama` for development (api/web via `pnpm dev`),
+# or `docker compose --profile app up --build` to run everything in containers.
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -11,5 +13,27 @@ services:
       test: ["CMD-SHELL", "pg_isready -U app"]
       interval: 3s
       retries: 20
+
+  parser:
+    build: ./services/parser
+    ports: ["8001:8001"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["sh", "-c", "sleep 3 && ollama pull qwen2.5:1.5b-instruct"]
+    restart: "no"
+
 volumes:
   dbdata:
+  ollama:

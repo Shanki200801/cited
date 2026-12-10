@@ -46,6 +46,12 @@ export function authRoutes({ db, config }: AppDeps): Router {
     res.clearCookie(SESSION_COOKIE, { path: "/" }).json({ ok: true });
   }));
 
+  // "Delete means gone": cascades to sources, documents, versions, chunks, chats, messages, feedback.
+  r.delete("/account", requireUser, ah(async (req, res) => {
+    await db.query("DELETE FROM users WHERE id=$1", [me(req).id]);
+    res.clearCookie(SESSION_COOKIE, { path: "/" }).json({ ok: true });
+  }));
+
   r.get("/me", requireUser, (req, res) => {
     res.json(me(req));
   });

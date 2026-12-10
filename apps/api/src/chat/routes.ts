@@ -45,12 +45,12 @@ export function chatRoutes(deps: AppDeps): Router {
       const ret = await retrieveForQuestion(deps, user.id, chatId, body.content, { documentIds: body.documentIds, condenseWith: model });
       if (ret.abstain) {
         const message = await saveAbstention(deps, user.id, chatId, ret, ref);
-        send("sources", { sources: [] });
+        send("sources", { sources: [], retrieval: { topSimilarity: ret.result.topSimilarity, keywordHit: ret.result.keywordHit } });
         send("done", { message });
         res.end();
         return;
       }
-      send("sources", { sources: ret.sources });
+      send("sources", { sources: ret.sources, retrieval: { topSimilarity: ret.result.topSimilarity, keywordHit: ret.result.keywordHit } });
       let answer = "";
       for await (const t of model.stream(buildPrompt(body.content, ret.history, ret.sources), { signal: ac.signal })) {
         answer += t;

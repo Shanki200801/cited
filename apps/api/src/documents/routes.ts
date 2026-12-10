@@ -5,7 +5,7 @@ import { me, requireUser } from "../auth/middleware";
 import { HttpError, ah, param } from "../http";
 import { readByoKey, resolveChatModel } from "../models/registry";
 import { getSettings } from "../settings/service";
-import { documentOverview } from "./overview";
+import { documentOverview, suggestedQuestions } from "./overview";
 import { deleteDocuments, getDocument, isUuid, listDocuments } from "./service";
 
 export function documentRoutes({ db, config }: AppDeps): Router {
@@ -19,6 +19,9 @@ export function documentRoutes({ db, config }: AppDeps): Router {
   r.get("/", ah(async (req, res) => {
     const sourceId = typeof req.query.sourceId === "string" && isUuid(req.query.sourceId) ? req.query.sourceId : undefined;
     res.json(await listDocuments(db, me(req).id, sourceId));
+  }));
+  r.get("/suggestions", ah(async (req, res) => {
+    res.json(await suggestedQuestions(db, me(req).id));
   }));
   r.get("/:id", ah(async (req, res) => {
     res.json(await getDocument(db, me(req).id, id(param(req, "id"))));

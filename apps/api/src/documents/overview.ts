@@ -93,3 +93,21 @@ export async function documentOverview(db: pg.Pool, userId: string, documentId: 
   await db.query("UPDATE document_versions SET overview=$2 WHERE id=$1", [versionId, result]);
   return result;
 }
+
+/** Suggested questions from overviews already generated for the user's current documents. Never calls a model. */
+export async function suggestedQuestions(db: pg.Pool, userId: string, limit = 4): Promise<{ question: string; documentId: string; title: string }[]> {
+  const { rows } = await db.query<{ id: string; title: string; overview: Overview }>(
+    `SELECT d.id, d.title, v.overview FROM documents d JOIN document_versions v ON v.id = d.current_version_id
+     WHERE d.user_id = $1 AND v.overview IS NOT NULL ORDER BY d.updated_at DESC LIMIT 20`,
+    [userId],
+  );
+  // Round-robin across documents so one long document doesn't crowd out the rest.
+  const out: { question: string; documentId: string; title: string }[] = [];
+  for (let i = 0; out.length < limit && rows.some((r) => r.overview.suggestedQuestions?.[i]); i++) {
+    for (const r of rows) {
+      const q = r.overview.suggestedQuestions?.[i];
+      if (q && out.length < limit) out.push({ question: q, documentId: r.id, title: r.title });
+    }
+  }
+  return out;
+}

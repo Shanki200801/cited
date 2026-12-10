@@ -12,7 +12,7 @@ import { prefs } from "@/lib/prefs";
 import { generate } from "@/lib/webllm";
 
 type Draft = { content: string; sources: SourceRef[]; status: string };
-type Evidence = { messageId: string; sources: SourceRef[]; activeN: number | null; heading: string };
+type Evidence = { messageId: string; answer?: string; sources: SourceRef[]; activeN: number | null; heading: string };
 
 export default function ChatPage() {
   const params = useParams<{ id?: string[] }>();
@@ -21,10 +21,12 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessageDto[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [input, setInput] = useState("");
+  const [suggestions, setSuggestions] = useState<{ question: string; documentId: string; title: string }[]>([]);
   // A suggested question from a document overview arrives as ?q=…
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("q");
     if (q) setInput(q);
+    api.suggestions().then(setSuggestions).catch(() => {});
   }, []);
   const [error, setError] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
@@ -102,7 +104,7 @@ export default function ChatPage() {
   }
 
   function openEvidence(m: ChatMessageDto, n: number | null, sources = m.citations, heading = "Sources") {
-    setEvidence({ messageId: m.id, sources, activeN: n, heading });
+    setEvidence({ messageId: m.id, answer: m.content, sources, activeN: n, heading });
     if (n) setTimeout(() => document.getElementById(`evidence-${n}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
   }
 
@@ -134,6 +136,21 @@ export default function ChatPage() {
                   <p className="mt-3 text-slate">You have no documents yet. <Link className="text-signal underline" href="/library">Add documents</Link> first, then ask about them here.</p>
                 ) : (
                   <p className="mt-3 max-w-[58ch] text-slate">Ask about your {readyDocs.length} document{readyDocs.length === 1 ? "" : "s"}. Answers cite the exact passages they rely on; click a yellow number to read the source.</p>
+                )}
+                {suggestions.length > 0 && (
+                  <ul className="mt-6 grid gap-2 sm:grid-cols-2">
+                    {suggestions.map((s) => (
+                      <li key={s.question}>
+                        <button
+                          className="group h-full w-full rounded-lg border border-rule bg-panel px-4 py-3 text-left transition-colors hover:border-signal"
+                          onClick={() => { setInput(s.question); setScope(s.documentId); document.querySelector<HTMLTextAreaElement>("textarea")?.focus(); }}
+                        >
+                          <span className="block font-serif text-[16px] leading-snug">{s.question}</span>
+                          <span className="mt-1 block truncate text-xs text-slate group-hover:text-signal">{s.title}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
                 {current && <p className="mt-6 text-xs text-slate">Model: {current.label}. {current.privacy}</p>}
               </div>
@@ -225,6 +242,7 @@ export default function ChatPage() {
             sources={evidence.sources}
             activeN={evidence.activeN}
             heading={evidence.heading}
+            answer={evidence.answer}
             onSelect={(n) => setEvidence((e) => e && { ...e, activeN: n })}
             onClose={() => setEvidence(null)}
           />

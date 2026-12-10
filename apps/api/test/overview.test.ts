@@ -45,5 +45,14 @@ describe("document overview", () => {
     expect(llm.calls.length).toBe(calls);
     const eve = await signedIn(app, "ov-eve@x.io");
     expect((await eve.post(`/api/documents/${id}/overview`).send({})).status).toBe(404);
+
+    // Cached suggestions feed the empty chat screen, per user, without another model call.
+    const sugg = await a.get("/api/documents/suggestions");
+    expect(sugg.body).toEqual([
+      { question: "How many leave days do I get?", documentId: id, title: "leave.md" },
+      { question: "When do I need a doctor's note?", documentId: id, title: "leave.md" },
+    ]);
+    expect(llm.calls.length).toBe(calls);
+    expect((await eve.get("/api/documents/suggestions")).body).toEqual([]);
   });
 });

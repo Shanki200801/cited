@@ -58,3 +58,13 @@ body { font-family: var(--font-ui), system-ui, sans-serif; font-size: 15px; line
 .evidence th { font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* The highlighter: supporting text in a cited passage, swept in like a marker pen. */
+mark.hl {
+  color: inherit; padding: 0.05em 0.1em; margin: 0 -0.1em; border-radius: 0.2em 0.35em;
+  background: linear-gradient(100deg, transparent 0.5%, var(--marker) 2%, var(--marker) 96%, transparent 99%) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  animation: hl-sweep 520ms cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes hl-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { mark.hl { animation: none; } }

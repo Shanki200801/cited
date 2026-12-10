@@ -37,7 +37,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </p>
           <div className="mt-8 rounded-lg border border-rule bg-panel p-4 max-w-[46ch]">
             <p className="font-serif text-[16px] leading-relaxed">
-              Notice periods are 30 days for employees in their first year
+              Notice periods are <mark className="hl">30 days for employees in their first year</mark>
               <span className="mx-1 rounded bg-marker px-1.5 font-sans text-xs font-semibold">1</span>
               and 60 days after that
               <span className="mx-1 rounded bg-marker px-1.5 font-sans text-xs font-semibold">2</span>.

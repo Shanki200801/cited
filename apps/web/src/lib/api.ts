@@ -48,6 +48,7 @@ export const api = {
   documents: () => req<DocumentSummary[]>("/documents"),
   document: (id: string) => req<DocumentDetail>(`/documents/${id}`),
   deleteDocuments: (ids: string[]) => req<{ deleted: number }>("/documents/delete", { method: "POST", body: json({ ids }) }),
+  suggestions: () => req<{ question: string; documentId: string; title: string }[]>("/documents/suggestions"),
   overview: (id: string, model?: string) =>
     req<{ summary: string; keyPoints: string[]; suggestedQuestions: string[]; citations: SourceRef[] }>(`/documents/${id}/overview`, { method: "POST", body: json({ model }) }),
 

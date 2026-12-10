@@ -1,6 +1,8 @@
 "use client";
 import type { SourceRef } from "@app/shared";
-import ReactMarkdown from "react-markdown";
+import { Children, type ReactNode } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import { claimTerms, sentencesOf, supports, type Terms } from "@/lib/highlight";
 import remarkGfm from "remark-gfm";
 
 /** Turns "[1, 2]" citation markers into links the renderer swaps for chips. */
@@ -52,8 +54,24 @@ export function pagesLabel(s: Pick<SourceRef, "pageFrom" | "pageTo">) {
   return s.pageFrom === s.pageTo ? `page ${s.pageFrom}` : `pages ${s.pageFrom}–${s.pageTo}`;
 }
 
-export function EvidencePane({ sources, activeN, onSelect, onClose, heading }: {
-  sources: SourceRef[]; activeN: number | null; onSelect: (n: number) => void; onClose: () => void; heading: string;
+const textOf = (node: ReactNode): string =>
+  typeof node === "string" || typeof node === "number" ? String(node)
+    : Array.isArray(node) ? node.map(textOf).join("")
+    : node && typeof node === "object" && "props" in node ? textOf((node as { props: { children?: ReactNode } }).props.children) : "";
+
+/** Markdown renderers that mark the sentences / cells supporting the answer. */
+function highlighter(t: Terms): Components {
+  const marked = (children: ReactNode) => Children.map(children, (c) =>
+    typeof c !== "string" ? c : sentencesOf(c).map((s, i) => (supports(s, t) ? <mark key={i} className="hl">{s}</mark> : s)));
+  return {
+    p: ({ children }) => <p>{marked(children)}</p>,
+    li: ({ children }) => <li>{marked(children)}</li>,
+    td: ({ children }) => <td>{supports(textOf(children), t) ? <mark className="hl">{children}</mark> : children}</td>,
+  };
+}
+
+export function EvidencePane({ sources, activeN, onSelect, onClose, heading, answer }: {
+  sources: SourceRef[]; activeN: number | null; onSelect: (n: number) => void; onClose: () => void; heading: string; answer?: string;
 }) {
   return (
     <aside className="flex h-full w-full flex-col border-l border-rule bg-panel" aria-label="Sources">
@@ -66,7 +84,7 @@ export function EvidencePane({ sources, activeN, onSelect, onClose, heading }: {
           <li
             key={s.n}
             id={`evidence-${s.n}`}
-            className={`border-b border-rule px-5 py-4 ${activeN === s.n ? "bg-marker-soft" : ""}`}
+            className={`cursor-pointer border-b border-rule px-5 py-4 transition-colors ${activeN === s.n ? "bg-white" : "hover:bg-paper"}`}
             onClick={() => onSelect(s.n)}
           >
             <div className="flex items-start gap-2">
@@ -78,9 +96,17 @@ export function EvidencePane({ sources, activeN, onSelect, onClose, heading }: {
                 </p>
               </div>
             </div>
-            <div className={`evidence mt-3 ${activeN === s.n ? "" : "line-clamp-6"}`}>
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{s.snippet}</ReactMarkdown>
-            </div>
+            {(() => {
+              const terms = activeN === s.n && answer ? claimTerms(answer, s.n) : null;
+              return (
+                <div key={`${s.n}-${activeN === s.n}`} className={`evidence mt-3 ${activeN === s.n ? "" : "line-clamp-6"}`}>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]} components={terms ? highlighter(terms) : undefined}>{s.snippet}</ReactMarkdown>
+                </div>
+              );
+            })()}
+            {activeN === s.n && answer && claimTerms(answer, s.n) && (
+              <p className="mt-2 text-xs text-slate">Highlighted: the parts of this passage that the answer relies on.</p>
+            )}
           </li>
         ))}
       </ol>

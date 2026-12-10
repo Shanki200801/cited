@@ -39,4 +39,11 @@ and steered; `docs/ai-was-wrong.md` is where it went wrong.
 - I asked for downloadable lightweight local models, admin-side and/or user-side; the AI laid out three
   approaches (pluggable providers, browser-only, server-only) and I picked pluggable providers.
 - I asked for MarkItDown; the spike showed it was poor on PDFs, so it's used for everything except PDFs.
-- Default deployed model (Groq free tier) and host were my calls.
+- The default model (Groq free tier) was my call; so was not hosting a public demo, in favour of a one-command local run.
+
+## How the demo video was made
+
+Recorded from the real app, not mocked: [Ultrademo](https://github.com/new-xp/ultrademo) (the original, Apache-2.0
+pipeline) drove a headless browser through a clean local copy of Cited with Playwright, following a scene-by-scene
+script I approved. Narration is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0, run locally on CPU,
+voice "am_fenrir"), and Remotion rendered the MP4. Every claim in the narration is visible on screen in its own scene.

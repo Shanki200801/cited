@@ -5,6 +5,12 @@ Every answer links each claim to the passage it came from, and when the document
 answer, Cited says so instead of guessing.
 
 - **Run it (one command):** `docker compose up --build` → http://localhost:7860. No account or API key needed.
+- **Demo video (2:22):** [`docs/demo.mp4`](docs/demo.mp4)
+
+[![Demo: an answer citing a contract table, with the supporting cells highlighted. Click to watch.](docs/demo-poster.jpg)](docs/demo.mp4)
+
+*Sign-up, uploads, a cited answer with highlighted evidence, a refusal, a new version replacing the old, "What's inside",
+delete-means-gone, and bring-your-own model (cloud, local Ollama, in-browser, or your own API key).*
 
 The RAG pipeline (parsing, chunking, embeddings, hybrid search, abstention, citation checking) is written
 from scratch in this repo. No LangChain/LlamaIndex, no chat-with-docs template.

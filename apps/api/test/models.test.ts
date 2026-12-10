@@ -30,9 +30,9 @@ afterAll(async () => { await db.end(); await llm.close(); delete process.env.GRO
 describe("providers", () => {
   const config = testConfig({ GROQ_API_KEY: "test-key" });
   it("streams tokens from an OpenAI-compatible endpoint", async () => {
-    const m = resolveChatModel("groq:llama-3.3-70b-versatile", defaultSettings(config), config);
+    const m = resolveChatModel("groq:openai/gpt-oss-120b", defaultSettings(config), config);
     expect(await complete(m, [{ role: "user", content: "hi" }])).toBe("Hello from the mock model.");
-    expect(llm.calls.at(-1)!.model).toBe("llama-3.3-70b-versatile");
+    expect(llm.calls.at(-1)!.model).toBe("openai/gpt-oss-120b");
   });
 
   it("rejects models outside the admin allow-list", () => {
@@ -56,7 +56,7 @@ describe("model & admin routes", () => {
   it("lists models with availability and privacy notes", async () => {
     const u = await signedIn(app(), "m1@x.io");
     const r = await u.get("/api/models");
-    expect(r.body.default).toBe("groq:llama-3.3-70b-versatile");
+    expect(r.body.default).toBe("groq:openai/gpt-oss-120b");
     const byRef = Object.fromEntries(r.body.models.map((m: { ref: string }) => [m.ref, m]));
     expect(byRef["ollama:qwen2.5:1.5b-instruct"].available).toBe(true);
     expect(byRef["ollama:qwen2.5:3b-instruct"].available).toBe(false);

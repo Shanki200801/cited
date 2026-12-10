@@ -16,10 +16,11 @@ export const SettingsSchema = z.object({
 
 export function defaultSettings(config: Config): Settings {
   return {
-    defaultChatModel: config.GROQ_API_KEY ? "groq:llama-3.3-70b-versatile" : "ollama:qwen2.5:1.5b-instruct",
+    defaultChatModel: config.GROQ_API_KEY ? "groq:openai/gpt-oss-120b" : "ollama:qwen2.5:1.5b-instruct",
     allowedChatModels: [
-      "groq:llama-3.3-70b-versatile",
-      "groq:llama-3.1-8b-instant",
+      "groq:openai/gpt-oss-120b",
+      "groq:openai/gpt-oss-20b",
+      "groq:qwen/qwen3.8-27b",
       "ollama:qwen2.5:1.5b-instruct",
       "ollama:qwen2.5:3b-instruct",
       "ollama:llama3.2:3b",

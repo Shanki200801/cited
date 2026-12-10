@@ -2,7 +2,7 @@
  * Golden-set evaluation against a running Cited API.
  *
  *   pnpm eval                       # fresh eval user, admin default model
- *   pnpm eval --model groq:llama-3.3-70b-versatile
+ *   pnpm eval --model groq:openai/gpt-oss-120b
  *   pnpm eval --sweep               # gate off, then report what each abstain threshold would do (admin login needed)
  *
  * Env: EVAL_API (default http://localhost:4000), EVAL_EMAIL/EVAL_PASSWORD (use an existing, e.g. admin, account).

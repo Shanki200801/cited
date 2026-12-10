@@ -126,7 +126,7 @@ table lookup, multi-hop arithmetic, version-sensitive, unanswerable, injection.
 
 ```bash
 pnpm eval                                  # fresh throwaway user, admin's default model
-pnpm eval --model groq:llama-3.3-70b-versatile
+pnpm eval --model groq:openai/gpt-oss-120b
 EVAL_EMAIL=you@admin.address pnpm eval --sweep   # gate off; report what each abstain threshold would do
 ```
 

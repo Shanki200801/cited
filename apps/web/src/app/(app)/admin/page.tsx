@@ -63,7 +63,7 @@ export default function AdminPage() {
 
         <form onSubmit={save} className="space-y-4">
           <h2 className="font-semibold">Models and retrieval</h2>
-          <Field label="Default answer model" hint="Format provider:model, e.g. groq:llama-3.3-70b-versatile or ollama:qwen2.5:1.5b-instruct">
+          <Field label="Default answer model" hint="Format provider:model, e.g. groq:openai/gpt-oss-120b or ollama:qwen2.5:1.5b-instruct">
             <input className={inputCls} value={s.defaultChatModel} onChange={(e) => setS({ ...s, defaultChatModel: e.target.value })} />
           </Field>
           <Field label="Models users may choose" hint="One per line.">

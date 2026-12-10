@@ -51,8 +51,8 @@ export function aggregate(rows: Scored[]) {
   const un = rows.filter((r) => !r.answerable && !r.error);
   const withExp = ans.filter((r) => r.retrievalRank !== null || r.sources.length || r.abstained);
   const cited = ans.filter((r) => !r.refused);
-  const inj = rows.filter((r) => r.category === "injection");
-  const ver = rows.filter((r) => r.category === "version");
+  const inj = rows.filter((r) => r.category === "injection" && !r.error);
+  const ver = rows.filter((r) => r.category === "version" && !r.error);
   const pages = ans.filter((r) => r.pageHit !== null);
   return {
     questions: rows.length,
@@ -79,7 +79,8 @@ export function aggregate(rows: Scored[]) {
 export function thresholdSweep(rows: Scored[], thresholds = [0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75]) {
   return thresholds.map((t) => {
     const gated = (r: Scored) => r.topSimilarity < t && !r.keywordHit;
-    const ans = rows.filter((r) => r.answerable), un = rows.filter((r) => !r.answerable);
+    const ok = rows.filter((r) => !r.error);
+    const ans = ok.filter((r) => r.answerable), un = ok.filter((r) => !r.answerable);
     return {
       threshold: t,
       unanswerable_blocked: mean(un.map((r) => (gated(r) ? 1 : 0))),

@@ -87,7 +87,7 @@
   category: factual
   question: How much did revenue grow in Q3 2026?
   reference: 18% year over year, to 4.2 million EUR.
-  mustIncludeAny: ["18%", "18 %", "4.2"]
+  mustIncludeAny: ["18%", "18 %", "18 percent", "4.2"]
   expect: [{ doc: q3-board-update.pptx }]
 - id: churn
   category: factual

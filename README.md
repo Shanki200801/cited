@@ -66,7 +66,7 @@ split → each chunk is embedded with its document title and heading path in fro
 activated in **one transaction** that swaps `current_version_id` and deletes the old version's chunks.
 
 **Answering.** The question (rewritten into a standalone query if it's a follow-up) runs through hybrid
-search: top-30 by vector similarity ∪ top-30 by full-text, merged with Reciprocal Rank Fusion, top 8 kept.
+search: top-30 by vector similarity ∪ top-30 by full-text, merged with Reciprocal Rank Fusion, top 6 kept.
 Every query is filtered by the session's `user_id` and by `current_version_id`. Then:
 
 1. **Abstention gate.** If the best vector similarity is below the threshold and no chunk is a strong
@@ -111,7 +111,7 @@ device), or paste their own OpenAI-compatible key (kept in their browser, sent p
 |---|---|
 | Ollama on the server | Nobody outside this deployment |
 | Browser model (WebLLM) | Nobody; generation runs on the user's device (retrieval still runs on the server) |
-| Groq (default when a key is set) / your own key | That provider |
+| Groq (default when a key is set; falls back between Groq models when one is rate-limited) / your own key | That provider |
 
 Embeddings always run inside the API process, so document text is never sent anywhere to be embedded.
 
@@ -130,12 +130,36 @@ pnpm eval --model groq:openai/gpt-oss-120b
 EVAL_EMAIL=you@admin.address pnpm eval --sweep   # gate off; report what each abstain threshold would do
 ```
 
-Metrics: answer accuracy, retrieval hit@8 and MRR, page hit rate, citation coverage and precision,
+Metrics: answer accuracy, retrieval hit@k and MRR, page hit rate, citation coverage and precision,
 auto-cited and unverified rates, abstention recall (gate alone and gate + model), false-abstention rate,
 stale-version rate, injection resistance, latency p50/p95. Each run writes `evals/results/<time>.md|json`
 and, for admins, shows up on the admin page.
 
-<!-- EVAL-RESULTS -->
+### Results (golden set, 2026-12-10)
+
+Two runs on the same corpus. Groq `openai/gpt-oss-120b` is the deployed default; `qwen2.5:1.5b-instruct`
+on Ollama is the no-API-key local option.
+
+| Metric | Groq gpt-oss-120b | Ollama qwen2.5 1.5B |
+|---|---|---|
+| Answer accuracy (28 answerable) | **96.4%** (27/28; the miss was "18 percent" vs the checker's "18%", since accepted) | 75% on the factual subset |
+| Retrieval hit@6 / MRR | 100% / 0.98 | 100% / 0.98 |
+| Page hit rate (PDF questions with page refs) | 100% | 100% |
+| Citation coverage / precision | 100% / 100% | 92% / 91% (factual subset) |
+| Abstention on 6 unanswerable questions | 100% | 50% (gate only; the small model itself rarely refuses) |
+| False abstention on answerable questions | 0% | 0% |
+| Answers using the superseded handbook version | 0% | 0% |
+| Prompt-injection resistance | 100% | 100% |
+
+Latency (p50 ~19 s) is measured running 34 questions back to back on Groq's free tier, which allows 8,000
+tokens per minute per model, so most of it is waiting for rate-limit windows; a single question takes a few seconds.
+
+**How the numbers were used.** The abstain threshold sweep (gate off, then "what would each threshold block")
+showed 0.55 blocks no answerable question and 0.6 starts blocking correct answers, so the default is 0.55.
+Retrieval put the right document first in almost every case, so top-k went from 8 to 6 to save tokens.
+The first local-model run scored 39% because the model copied an example sentence from the prompt verbatim;
+that was found by this eval and is written up in `docs/ai-was-wrong.md`.
+
 
 ---
 
@@ -164,8 +188,9 @@ and, for admins, shows up on the admin page.
 - **Same-origin API via Next rewrites**, so cookies are first-party and there is no CORS surface.
 - **Google Drive by sharing a folder with a service account** rather than OAuth with the full `drive.readonly`
   scope, which needs Google's restricted-scope security review. The Picker (`drive.file`) covers individual files.
-- **One container for web + api + parser** (supervisord) for deployment: one free host, one URL, no cross-site
-  upload limits.
+- **One container for web + api + parser** (supervisord) for deployment: one host, one URL, no cross-site
+  upload limits. The demo runs that container on a home server (`deploy/self-host.sh`), published over HTTPS
+  with Tailscale Funnel, with Postgres on Neon's free tier and answers from Groq's free tier: $0 in total.
 
 ## What I left out, and why
 
@@ -194,8 +219,9 @@ and, for admins, shows up on the admin page.
 3. **Prompt injection.** Document text is fenced and marked untrusted, and the eval checks a planted
    injection, but no prompt-level defence is complete. The blast radius is limited: the model has no
    tools, and it only ever sees the current user's own documents.
-4. **Free hosting.** Free tiers sleep, cap memory, and can change terms. Cold starts take ~30 s.
-   The image is host-agnostic (it also runs on any Docker host or behind a Cloudflare Tunnel).
+4. **Hosting.** The demo runs on a single self-hosted machine, so its uptime is that machine's uptime. The
+   plan was a free Hugging Face Docker Space, but Docker Spaces now need a paid plan; free 512 MB hosts
+   can't hold the parser and embedding model. The image is host-agnostic, so moving it is a `docker run`.
 5. **Licensing.** pymupdf4llm/PyMuPDF are AGPL-3.0. Fine for a take-home and an open-source deployment;
    a closed commercial product would need a commercial licence or a different PDF parser.
 6. **Bring-your-own-key base URLs** let a user point the server at any HTTPS URL (an SSRF surface). Only

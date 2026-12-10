@@ -3,6 +3,7 @@ import type { DocumentSummary, SourceSummary, SyncPlan } from "@app/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Notice, Pill } from "@/components/ui";
 import { api } from "@/lib/api";
+import { prefs } from "@/lib/prefs";
 import { batches, manifest, partition, relativePath, topFolderName, type PickedFile } from "@/lib/folder";
 import { DriveConnect } from "./DriveConnect";
 
@@ -130,7 +131,9 @@ export default function LibraryPage() {
 
   async function showOverview(id: string) {
     setOverview({ id });
-    try { setOverview({ id, data: await api.overview(id) }); } catch (e) { setOverview({ id, error: (e as Error).message }); }
+    // Use the user's chosen server-side model; browser and own-key models fall back to the admin default.
+    const m = prefs.getModel();
+    try { setOverview({ id, data: await api.overview(id, m && !m.startsWith("openai-compatible:") && !m.startsWith("browser:") ? m : undefined) }); } catch (e) { setOverview({ id, error: (e as Error).message }); }
   }
 
   const bySource = sources.map((s) => ({ s, docs: docs.filter((d) => d.source.id === s.id) })).filter((g) => g.docs.length || g.s.kind !== "upload");

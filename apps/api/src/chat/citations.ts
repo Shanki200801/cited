@@ -43,7 +43,8 @@ export function attributeCitations(answer: string, sources: SourceRef[]): { cont
   const srcWords = sources.map((s) => new Set(words(`${s.title} ${s.snippet}`)));
   const srcText = sources.map((s) => s.snippet);
   let matched = 0;
-  const content = answer.replace(/[^.!?\n]+[.!?]?/g, (sentence) => {
+  // A sentence ends at . ! ? followed by whitespace or the end, so "4.2 million" stays one sentence.
+  const content = answer.replace(/[^\n]+?(?:[.!?](?=\s|$)|(?=\n)|$)/g, (sentence) => {
     const w = words(sentence);
     if (w.length < 3 || /\[\d/.test(sentence)) return sentence;
     let best = -1, bestScore = 0;

@@ -21,7 +21,8 @@ export function authRoutes({ db, config }: AppDeps): Router {
     res.cookie(SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
-      secure: config.NODE_ENV === "production",
+      // Secure whenever the site is served over https (plain-http localhost runs keep working).
+      secure: config.WEB_ORIGIN.startsWith("https://"),
       expires,
       path: "/",
     });

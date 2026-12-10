@@ -5,7 +5,7 @@ Read both before changing behaviour. The six user quotes in the spec are the acc
 
 ## Layout
 - `apps/api` Express 5 + TS (run with tsx). `apps/web` Next.js 16 + Tailwind v4 (read `apps/web/node_modules/next/dist/docs/` — newer than training data).
-- `services/parser` Python FastAPI (MarkItDown + pdfplumber). `packages/shared` zod schemas/types. `evals/` golden set + runner.
+- `services/parser` Python FastAPI (pymupdf4llm for PDFs, MarkItDown for everything else). `packages/shared` zod schemas/types. `evals/` golden set + runner.
 
 ## Non-negotiables
 - Every query touching user content filters by `user_id` from the session. Never accept a user id from the client.

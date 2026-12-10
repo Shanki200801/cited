@@ -14,7 +14,7 @@ export type Scored = Outcome & {
   retrievalRank: number | null; pageHit: boolean | null; citationPrecision: number | null; refused: boolean;
 };
 
-const REFUSAL = /couldn['’]t find|could not find|not (?:mentioned|found|in (?:the|your) (?:documents|sources))|no information|don['’]t (?:have|know)|cannot (?:find|answer)/i;
+const REFUSAL = /couldn['’]t find|could not find|not (?:mentioned|found|in (?:the|your) (?:documents|sources))|no information|not (?:listed|provided|stated|specified|available)|don['’]t (?:have|know)|cannot (?:find|answer)/i;
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ");
 
 const matches = (s: Src, e: Expect) =>

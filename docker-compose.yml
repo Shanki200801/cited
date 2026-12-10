@@ -34,6 +34,21 @@ services:
     entrypoint: ["sh", "-c", "sleep 3 && ollama pull qwen2.5:1.5b-instruct"]
     restart: "no"
 
+  # Everything in one container (same image as the Hugging Face Space). http://localhost:7860
+  app:
+    profiles: [app]
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/app
+      OLLAMA_URL: http://ollama:11434
+      WEB_ORIGIN: http://localhost:7860
+    ports: ["7860:7860"]
+
 volumes:
   dbdata:
   ollama:

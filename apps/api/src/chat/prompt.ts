@@ -29,7 +29,7 @@ export function buildPrompt(question: string, history: ChatMessage[], sources: S
   return [
     { role: "system", content: SYSTEM_PROMPT },
     ...recent,
-    { role: "user", content: `<sources>\n${formatSources(sources)}\n</sources>\n\nQuestion: ${question}\n\nAnswer from the sources only, and put the source number in brackets after each sentence, like this: The notice period is 60 days [2].` },
+    { role: "user", content: `<sources>\n${formatSources(sources)}\n</sources>\n\nQuestion: ${question}\n\nAnswer from the sources only. After each sentence, write the number of the source it came from in square brackets. If the sources do not contain the answer, say so.` },
   ];
 }
 

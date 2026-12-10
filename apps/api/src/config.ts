@@ -19,6 +19,7 @@ const Env = z.object({
   MAX_TEXT_MB_PER_USER: z.coerce.number().default(50),
   EMBEDDER: z.enum(["transformers", "fake"]).default("transformers"),
   WORKER: z.enum(["on", "off"]).default("on"),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
 });
 
 export type Config = z.infer<typeof Env> & { adminEmails: Set<string> };

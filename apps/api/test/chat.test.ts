@@ -63,6 +63,8 @@ describe("validateCitations", () => {
     const v = validateCitations("The notice period for 1 to 5 years of service is 60 days. Pizza is served on Fridays.", [s1, s2]);
     expect(v.content).toBe("The notice period for 1 to 5 years of service is 60 days [1]. Pizza is served on Fridays.");
     expect(v).toMatchObject({ autoCited: true, unverified: false });
+    const decimal = validateCitations("Revenue grew 18% to 4.2 million EUR.", [{ ...s1, snippet: "Revenue grew 18% year over year to 4.2 million EUR." }]);
+    expect(decimal.content).toBe("Revenue grew 18% to 4.2 million EUR [1].");
     const wrongNumber = validateCitations("The notice period for 1 to 5 years of service is 90 days.", [s1, s2]);
     expect(wrongNumber).toMatchObject({ unverified: true, autoCited: false });
   });

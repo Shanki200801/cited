@@ -32,7 +32,8 @@ export type AppDeps = {
 
 export function createApp(deps: AppDeps): express.Express {
   const app = express();
-  app.set("trust proxy", 1);
+  // Number of proxies in front of the api (web rewrite = 1; plus the host's edge proxy on HF/Render = 2).
+  app.set("trust proxy", deps.config?.TRUST_PROXY ?? 1);
   app.use(helmet());
   app.use(pinoHttp({ logger, autoLogging: process.env.NODE_ENV !== "test" }));
   app.use(express.json({ limit: "2mb" }));

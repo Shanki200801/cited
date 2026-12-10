@@ -11,3 +11,6 @@ docs/brief/
 .DS_Store
 .models/
 .run/
+
+# Personal study notes, kept out of the repo
+.learn/

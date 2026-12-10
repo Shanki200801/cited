@@ -1,19 +1,22 @@
 import cookieParser from "cookie-parser";
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
+import type pg from "pg";
 import { pinoHttp } from "pino-http";
+import { loadUser } from "./auth/middleware";
+import { authRoutes } from "./auth/routes";
+import type { Config } from "./config";
+import { HttpError } from "./http";
 import { logger } from "./logger";
 
-// Grows as features land (db pool, embedder, models...). Routes receive it explicitly.
-export type AppDeps = Record<string, unknown>;
+export { HttpError } from "./http";
 
-export class HttpError extends Error {
-  constructor(public status: number, message: string, public details?: unknown) {
-    super(message);
-  }
-}
+export type AppDeps = {
+  db: pg.Pool;
+  config: Config;
+};
 
-export function createApp(_deps: AppDeps): express.Express {
+export function createApp(deps: AppDeps): express.Express {
   const app = express();
   app.set("trust proxy", 1);
   app.use(helmet());
@@ -25,6 +28,11 @@ export function createApp(_deps: AppDeps): express.Express {
     res.json({ ok: true });
   });
 
+  if (deps.db) {
+    app.use("/api", loadUser(deps.db));
+    app.use("/api/auth", authRoutes(deps));
+  }
+
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
   });
@@ -35,7 +43,11 @@ export function createApp(_deps: AppDeps): express.Express {
       return;
     }
     if (err?.name === "ZodError") {
-      res.status(400).json({ error: "Invalid request", details: err.issues });
+      res.status(400).json({ error: err.issues?.[0]?.message ?? "Invalid request", details: err.issues });
+      return;
+    }
+    if (err?.type === "entity.too.large" || err?.code === "LIMIT_FILE_SIZE") {
+      res.status(413).json({ error: "Upload too large" });
       return;
     }
     req.log?.error({ err }, "unhandled error");
